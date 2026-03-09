@@ -1,0 +1,2022 @@
+<!DOCTYPE html>
+<!-- saved from url=(0047)file:///C:/Users/erana/Downloads/prototype.html -->
+<html lang="en" dir="rtl"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ICU Task Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            direction: rtl;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 25px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 4px solid #667eea;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: rgba(255,255,255,0.1);
+            padding: 10px 20px;
+            border-radius: 25px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .navigation {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .nav-item {
+            padding: 18px 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .nav-item:hover {
+            background: #e9ecef;
+        }
+
+        .nav-item.active {
+            background: white;
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .content {
+            padding: 30px;
+            min-height: 600px;
+        }
+
+        .view {
+            display: none;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        .filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .filter-group label {
+            font-size: 12px;
+            color: #666;
+            font-weight: 600;
+        }
+
+        .filter-group select,
+        .filter-group input {
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            background: white;
+            transition: all 0.3s;
+        }
+
+        .filter-group select:focus,
+        .filter-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 10px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102,126,234,0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .task-list {
+            display: grid;
+            gap: 15px;
+        }
+
+        .task-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .task-card:hover {
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+
+        .task-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .task-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .task-priority {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .priority-high {
+            background: #fee;
+            color: #d32f2f;
+        }
+
+        .priority-medium {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+
+        .priority-low {
+            background: #e8f5e9;
+            color: #388e3c;
+        }
+
+        .task-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .task-detail-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .task-detail-item strong {
+            color: #333;
+        }
+
+        .task-status {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-pending {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+
+        .status-in-progress {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .status-completed {
+            background: #e8f5e9;
+            color: #388e3c;
+        }
+
+        .status-cancelled {
+            background: #fafafa;
+            color: #757575;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .modal-header h2 {
+            color: #333;
+            font-size: 24px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #999;
+            transition: color 0.3s;
+        }
+
+        .close-btn:hover {
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(102,126,234,0.3);
+        }
+
+        .stat-card h3 {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .stat-value {
+            font-size: 36px;
+            font-weight: 700;
+        }
+
+        .patient-list {
+            display: grid;
+            gap: 15px;
+        }
+
+        .patient-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s;
+        }
+
+        .patient-card:hover {
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .patient-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .patient-name {
+            font-size: 20px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .admission-status {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-active {
+            background: #e8f5e9;
+            color: #388e3c;
+        }
+
+        .status-discharged {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .patient-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+        }
+
+        .info-item {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .info-item strong {
+            color: #333;
+        }
+
+        .shift-timeline {
+            display: grid;
+            gap: 15px;
+        }
+
+        .shift-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .shift-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .shift-type {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .shift-status {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .staff-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .staff-badge {
+            background: #f0f0f0;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .staff-badge.manager {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .vital-signs-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .vital-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .vital-item {
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .vital-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .vital-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .vital-unit {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+        .approval-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: #fff3e0;
+            color: #f57c00;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .search-bar {
+            margin-bottom: 20px;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+        }
+
+        .search-bar input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .navigation {
+                flex-wrap: wrap;
+            }
+
+            .nav-item {
+                flex: 1 1 auto;
+                text-align: center;
+            }
+
+            .filters {
+                flex-direction: column;
+            }
+
+            .task-details,
+            .patient-info {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>
+                <span>🏥</span>
+                מערכת ניהול משימות טיפול נמרץ
+            </h1>
+            <div class="user-info">
+                <div class="user-avatar">דר</div>
+                <div>
+                    <div style="font-weight: 600;">ד"ר רונית כהן</div>
+                    <div style="font-size: 12px; opacity: 0.9;">רופא בכיר | משמרת בוקר</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="navigation">
+            <div class="nav-item" onclick="switchView(&#39;tasks&#39;)">📋 משימות</div>
+            <div class="nav-item" onclick="switchView(&#39;patients&#39;)">👤 מטופלים</div>
+            <div class="nav-item active" onclick="switchView(&#39;shifts&#39;)">🕐 משמרות</div>
+            <div class="nav-item" onclick="switchView(&#39;staff&#39;)">👨‍⚕️ צוות</div>
+            <div class="nav-item" onclick="switchView(&#39;dashboard&#39;)">📊 לוח בקרה</div>
+        </div>
+
+        <div class="content">
+            <!-- Tasks View -->
+            <div id="tasks-view" class="view">
+                <div class="filters">
+                    <div class="filter-group">
+                        <label>סטטוס</label>
+                        <select id="task-status-filter" onchange="filterTasks()">
+                            <option value="">הכל</option>
+                            <option value="pending">ממתין</option>
+                            <option value="in-progress">בטיפול</option>
+                            <option value="completed">הושלם</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>עדיפות</label>
+                        <select id="task-priority-filter" onchange="filterTasks()">
+                            <option value="">הכל</option>
+                            <option value="high">גבוהה</option>
+                            <option value="medium">בינונית</option>
+                            <option value="low">נמוכה</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>סוג משימה</label>
+                        <select id="task-type-filter" onchange="filterTasks()">
+                            <option value="">הכל</option>
+                            <option value="medication">תרופה</option>
+                            <option value="vital-signs">מדדים</option>
+                            <option value="examination">בדיקה</option>
+                            <option value="procedure">טיפול</option>
+                        </select>
+                    </div>
+                    <div class="filter-group" style="align-self: flex-end;">
+                        <button class="btn btn-primary" onclick="openTaskModal()">➕ משימה חדשה</button>
+                    </div>
+                </div>
+
+                <div id="task-list" class="task-list">
+                    <div class="task-card" onclick="viewTaskDetails(1)">
+                        <div class="task-card-header">
+                            <div class="task-title">💊 תרופה</div>
+                            <span class="task-priority priority-high">גבוהה</span>
+                        </div>
+                        <div class="task-details">
+                            <div class="task-detail-item">
+                                <strong>מטופל:</strong> משה כהן
+                            </div>
+                            <div class="task-detail-item">
+                                <strong>הוקצה ל:</strong> מיכל ברק
+                            </div>
+                            <div class="task-detail-item">
+                                <strong>זמן יעד:</strong> 02.03.2024, 10:00
+                            </div>
+                            <div class="task-detail-item">
+                                <strong>סטטוס:</strong> <span class="task-status status-pending">ממתין</span>
+                            </div>
+                        </div>
+                        <div class="approval-badge">🔐 דורש אישור</div>
+                        <div class="task-actions">
+                            <button class="btn btn-success" onclick="event.stopPropagation(); completeTask(1)">✓ השלם</button>
+                            <button class="btn btn-warning" onclick="event.stopPropagation(); startTask(1)">▶ התחל</button>
+                            <button class="btn btn-danger" onclick="event.stopPropagation(); cancelTask(1)">✗ בטל</button>
+                        </div>
+                    </div>
+                
+                    <div class="task-card" onclick="viewTaskDetails(2)">
+                        <div class="task-card-header">
+                            <div class="task-title">📊 מדדים</div>
+                            <span class="task-priority priority-medium">בינונית</span>
+                        </div>
+                        <div class="task-details">
+                            <div class="task-detail-item">
+                                <strong>מטופל:</strong> משה כהן
+                            </div>
+                            <div class="task-detail-item">
+                                <strong>הוקצה ל:</strong> מיכל ברק
+                            </div>
+                            <div class="task-detail-item">
+                                <strong>זמן יעד:</strong> 02.03.2024, 09:00
+                            </div>
+                            <div class="task-detail-item">
+                                <strong>סטטוס:</strong> <span class="task-status status-in-progress">בטיפול</span>
+                            </div>
+                        </div>
+                        
+                        <div class="task-actions">
+                            <button class="btn btn-success" onclick="event.stopPropagation(); completeTask(2)">✓ השלם</button>
+                            <button class="btn btn-warning" onclick="event.stopPropagation(); startTask(2)">▶ התחל</button>
+                            <button class="btn btn-danger" onclick="event.stopPropagation(); cancelTask(2)">✗ בטל</button>
+                        </div>
+                    </div>
+                
+                    <div class="task-card" onclick="viewTaskDetails(3)">
+                        <div class="task-card-header">
+                            <div class="task-title">🔬 בדיקה</div>
+                            <span class="task-priority priority-high">גבוהה</span>
+                        </div>
+                        <div class="task-details">
+                            <div class="task-detail-item">
+                                <strong>מטופל:</strong> רחל לוי
+                            </div>
+                            <div class="task-detail-item">
+                                <strong>הוקצה ל:</strong> שרה כהן
+                            </div>
+                            <div class="task-detail-item">
+                                <strong>זמן יעד:</strong> 02.03.2024, 11:00
+                            </div>
+                            <div class="task-detail-item">
+                                <strong>סטטוס:</strong> <span class="task-status status-pending">ממתין</span>
+                            </div>
+                        </div>
+                        <div class="approval-badge">🔐 דורש אישור</div>
+                        <div class="task-actions">
+                            <button class="btn btn-success" onclick="event.stopPropagation(); completeTask(3)">✓ השלם</button>
+                            <button class="btn btn-warning" onclick="event.stopPropagation(); startTask(3)">▶ התחל</button>
+                            <button class="btn btn-danger" onclick="event.stopPropagation(); cancelTask(3)">✗ בטל</button>
+                        </div>
+                    </div>
+                
+                    <div class="task-card" onclick="viewTaskDetails(4)">
+                        <div class="task-card-header">
+                            <div class="task-title">🏥 טיפול</div>
+                            <span class="task-priority priority-medium">בינונית</span>
+                        </div>
+                        <div class="task-details">
+                            <div class="task-detail-item">
+                                <strong>מטופל:</strong> יוסף אברהם
+                            </div>
+                            <div class="task-detail-item">
+                                <strong>הוקצה ל:</strong> יוסי אברהם
+                            </div>
+                            <div class="task-detail-item">
+                                <strong>זמן יעד:</strong> 02.03.2024, 13:00
+                            </div>
+                            <div class="task-detail-item">
+                                <strong>סטטוס:</strong> <span class="task-status status-pending">ממתין</span>
+                            </div>
+                        </div>
+                        
+                        <div class="task-actions">
+                            <button class="btn btn-success" onclick="event.stopPropagation(); completeTask(4)">✓ השלם</button>
+                            <button class="btn btn-warning" onclick="event.stopPropagation(); startTask(4)">▶ התחל</button>
+                            <button class="btn btn-danger" onclick="event.stopPropagation(); cancelTask(4)">✗ בטל</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Patients View -->
+            <div id="patients-view" class="view">
+                <div class="search-bar">
+                    <input type="text" id="patient-search" placeholder="חיפוש מטופל לפי שם, ת.ז. או מספר אשפוז..." oninput="searchPatients()">
+                </div>
+                <button class="btn btn-primary" style="margin-bottom: 20px;" onclick="openPatientModal()">➕ קבלה חדשה</button>
+                <div id="patient-list" class="patient-list">
+                    <div class="patient-card">
+                        <div class="patient-header">
+                            <div class="patient-name">משה כהן</div>
+                            <span class="admission-status status-active">מאושפז</span>
+                        </div>
+                        <div class="patient-info">
+                            <div class="info-item"><strong>ת.ז:</strong> 123456789</div>
+                            <div class="info-item"><strong>גיל:</strong> 60</div>
+                            <div class="info-item"><strong>מין:</strong> זכר</div>
+                            <div class="info-item"><strong>מחלקה:</strong> טיפול נמרץ כללי</div>
+                            <div class="info-item"><strong>רופא:</strong> ד"ר רונית כהן</div>
+                            <div class="info-item"><strong>תאריך קבלה:</strong> 01.03.2024, 08:00</div>
+                            <div class="info-item"><strong>משימות פעילות:</strong> 2</div>
+                        </div>
+                        <div style="margin-top: 15px; display: flex; gap: 10px; flex-wrap: wrap;">
+                            <button class="btn btn-primary" onclick="addVitalSigns(1)">📊 הוסף מדדים</button>
+                            <button class="btn btn-secondary" onclick="viewPatientHistory(1)">📋 היסטוריה</button>
+                            <button class="btn btn-warning" onclick="dischargePatient(1)">🚪 שחרר</button>
+                        </div>
+                    </div>
+                
+                    <div class="patient-card">
+                        <div class="patient-header">
+                            <div class="patient-name">רחל לוי</div>
+                            <span class="admission-status status-active">מאושפז</span>
+                        </div>
+                        <div class="patient-info">
+                            <div class="info-item"><strong>ת.ז:</strong> 987654321</div>
+                            <div class="info-item"><strong>גיל:</strong> 47</div>
+                            <div class="info-item"><strong>מין:</strong> נקבה</div>
+                            <div class="info-item"><strong>מחלקה:</strong> טיפול נמרץ כללי</div>
+                            <div class="info-item"><strong>רופא:</strong> ד"ר דוד לוי</div>
+                            <div class="info-item"><strong>תאריך קבלה:</strong> 01.03.2024, 14:30</div>
+                            <div class="info-item"><strong>משימות פעילות:</strong> 1</div>
+                        </div>
+                        <div style="margin-top: 15px; display: flex; gap: 10px; flex-wrap: wrap;">
+                            <button class="btn btn-primary" onclick="addVitalSigns(2)">📊 הוסף מדדים</button>
+                            <button class="btn btn-secondary" onclick="viewPatientHistory(2)">📋 היסטוריה</button>
+                            <button class="btn btn-warning" onclick="dischargePatient(2)">🚪 שחרר</button>
+                        </div>
+                    </div>
+                
+                    <div class="patient-card">
+                        <div class="patient-header">
+                            <div class="patient-name">יוסף אברהם</div>
+                            <span class="admission-status status-active">מאושפז</span>
+                        </div>
+                        <div class="patient-info">
+                            <div class="info-item"><strong>ת.ז:</strong> 456789123</div>
+                            <div class="info-item"><strong>גיל:</strong> 70</div>
+                            <div class="info-item"><strong>מין:</strong> זכר</div>
+                            <div class="info-item"><strong>מחלקה:</strong> טיפול נמרץ כירורגי</div>
+                            <div class="info-item"><strong>רופא:</strong> ד"ר רונית כהן</div>
+                            <div class="info-item"><strong>תאריך קבלה:</strong> 28.02.2024, 19:45</div>
+                            <div class="info-item"><strong>משימות פעילות:</strong> 1</div>
+                        </div>
+                        <div style="margin-top: 15px; display: flex; gap: 10px; flex-wrap: wrap;">
+                            <button class="btn btn-primary" onclick="addVitalSigns(3)">📊 הוסף מדדים</button>
+                            <button class="btn btn-secondary" onclick="viewPatientHistory(3)">📋 היסטוריה</button>
+                            <button class="btn btn-warning" onclick="dischargePatient(3)">🚪 שחרר</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Shifts View -->
+            <div id="shifts-view" class="view active">
+                <button class="btn btn-primary" style="margin-bottom: 20px;" onclick="openShiftModal()">➕ משמרת חדשה</button>
+                <div id="shift-timeline" class="shift-timeline">
+                    <div class="shift-card">
+                        <div class="shift-header">
+                            <div class="shift-type">משמרת בוקר - טיפול נמרץ כללי</div>
+                            <span class="shift-status status-active">פעילה</span>
+                        </div>
+                        <div class="task-details">
+                            <div class="task-detail-item">
+                                <strong>שעות:</strong> 07:00 - 15:00
+                            </div>
+                            <div class="task-detail-item">
+                                <strong>צוות:</strong> 3 איש
+                            </div>
+                        </div>
+                        <div class="staff-list">
+                            
+                                <div class="staff-badge manager">
+                                    👑 רונית כהן - רופא
+                                </div>
+                            
+                                <div class="staff-badge ">
+                                    מיכל ברק - אח/ות
+                                </div>
+                            
+                                <div class="staff-badge ">
+                                    שרה כהן - אח/ות
+                                </div>
+                            
+                        </div>
+                        <div style="margin-top: 15px;">
+                            <button class="btn btn-primary" onclick="addStaffToShift(1)">➕ הוסף צוות</button>
+                            <button class="btn btn-secondary" onclick="viewShiftTasks(1)">📋 משימות</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Staff View -->
+            <div id="staff-view" class="view">
+                <button class="btn btn-primary" style="margin-bottom: 20px;" onclick="openStaffModal()">➕ איש צוות חדש</button>
+                <div id="staff-list" class="task-list">
+                    <div class="task-card">
+                        <div class="task-card-header">
+                            <div class="task-title">רונית כהן</div>
+                            <span class="task-priority priority-medium">רופא</span>
+                        </div>
+                        <div class="task-details">
+                            <div class="task-detail-item">
+                                <strong>התמחות:</strong> טיפול נמרץ
+                            </div>
+                            <div class="task-detail-item">
+                                <strong>רמת הרשאה:</strong> מנהל
+                            </div>
+                            <div class="task-detail-item">
+                                <strong>משימות פעילות:</strong> 0
+                            </div>
+                        </div>
+                    </div>
+                
+                    <div class="task-card">
+                        <div class="task-card-header">
+                            <div class="task-title">דוד לוי</div>
+                            <span class="task-priority priority-medium">רופא</span>
+                        </div>
+                        <div class="task-details">
+                            <div class="task-detail-item">
+                                <strong>התמחות:</strong> טיפול נמרץ
+                            </div>
+                            <div class="task-detail-item">
+                                <strong>רמת הרשאה:</strong> מתקדם
+                            </div>
+                            <div class="task-detail-item">
+                                <strong>משימות פעילות:</strong> 0
+                            </div>
+                        </div>
+                    </div>
+                
+                    <div class="task-card">
+                        <div class="task-card-header">
+                            <div class="task-title">מיכל ברק</div>
+                            <span class="task-priority priority-medium">אח/ות</span>
+                        </div>
+                        <div class="task-details">
+                            <div class="task-detail-item">
+                                <strong>התמחות:</strong> טיפול נמרץ
+                            </div>
+                            <div class="task-detail-item">
+                                <strong>רמת הרשאה:</strong> מתקדם
+                            </div>
+                            <div class="task-detail-item">
+                                <strong>משימות פעילות:</strong> 2
+                            </div>
+                        </div>
+                    </div>
+                
+                    <div class="task-card">
+                        <div class="task-card-header">
+                            <div class="task-title">יוסי אברהם</div>
+                            <span class="task-priority priority-medium">רזידנט</span>
+                        </div>
+                        <div class="task-details">
+                            <div class="task-detail-item">
+                                <strong>התמחות:</strong> רפואה פנימית
+                            </div>
+                            <div class="task-detail-item">
+                                <strong>רמת הרשאה:</strong> בסיסי
+                            </div>
+                            <div class="task-detail-item">
+                                <strong>משימות פעילות:</strong> 1
+                            </div>
+                        </div>
+                    </div>
+                
+                    <div class="task-card">
+                        <div class="task-card-header">
+                            <div class="task-title">שרה כהן</div>
+                            <span class="task-priority priority-medium">אח/ות</span>
+                        </div>
+                        <div class="task-details">
+                            <div class="task-detail-item">
+                                <strong>התמחות:</strong> טיפול נמרץ
+                            </div>
+                            <div class="task-detail-item">
+                                <strong>רמת הרשאה:</strong> בסיסי
+                            </div>
+                            <div class="task-detail-item">
+                                <strong>משימות פעילות:</strong> 1
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard View -->
+            <div id="dashboard-view" class="view">
+                <div class="stats-grid" id="stats-grid">
+                <div class="stat-card">
+                    <h3>מטופלים מאושפזים</h3>
+                    <div class="stat-value">3</div>
+                </div>
+                <div class="stat-card">
+                    <h3>משימות ממתינות</h3>
+                    <div class="stat-value">3</div>
+                </div>
+                <div class="stat-card">
+                    <h3>משימות דחופות</h3>
+                    <div class="stat-value">2</div>
+                </div>
+                <div class="stat-card">
+                    <h3>הושלמו היום</h3>
+                    <div class="stat-value">0</div>
+                </div>
+            </div>
+                <h2 style="margin-bottom: 20px;">משימות דחופות</h2>
+                <div id="urgent-tasks" class="task-list">
+                        <div class="task-card" onclick="viewTaskDetails(1)">
+                            <div class="task-card-header">
+                                <div class="task-title">💊 תרופה</div>
+                                <span class="task-priority priority-high">דחוף</span>
+                            </div>
+                            <div class="task-details">
+                                <div class="task-detail-item">
+                                    <strong>מטופל:</strong> משה כהן
+                                </div>
+                                <div class="task-detail-item">
+                                    <strong>הוקצה ל:</strong> מיכל ברק
+                                </div>
+                                <div class="task-detail-item">
+                                    <strong>זמן יעד:</strong> 02.03.2024, 10:00
+                                </div>
+                            </div>
+                        </div>
+                    
+                        <div class="task-card" onclick="viewTaskDetails(3)">
+                            <div class="task-card-header">
+                                <div class="task-title">🔬 בדיקה</div>
+                                <span class="task-priority priority-high">דחוף</span>
+                            </div>
+                            <div class="task-details">
+                                <div class="task-detail-item">
+                                    <strong>מטופל:</strong> רחל לוי
+                                </div>
+                                <div class="task-detail-item">
+                                    <strong>הוקצה ל:</strong> שרה כהן
+                                </div>
+                                <div class="task-detail-item">
+                                    <strong>זמן יעד:</strong> 02.03.2024, 11:00
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Task Modal -->
+    <div id="task-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>משימה חדשה</h2>
+                <button class="close-btn" onclick="closeTaskModal()">×</button>
+            </div>
+            <form id="task-form" onsubmit="saveTask(event)">
+                <div class="form-group">
+                    <label>מטופל</label>
+                    <select id="task-patient" required=""><option value="">בחר מטופל</option><option value="1">משה כהן</option><option value="2">רחל לוי</option><option value="3">יוסף אברהם</option></select>
+                </div>
+                <div class="form-group">
+                    <label>סוג משימה</label>
+                    <select id="task-type" required="">
+                        <option value="medication">תרופה</option>
+                        <option value="vital-signs">מדדים</option>
+                        <option value="examination">בדיקה</option>
+                        <option value="procedure">טיפול</option>
+                        <option value="consultation">ייעוץ</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>עדיפות</label>
+                    <select id="task-priority" required="">
+                        <option value="low">נמוכה</option>
+                        <option value="medium">בינונית</option>
+                        <option value="high">גבוהה</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>הוקצה ל</label>
+                    <select id="task-assigned"><option value="">בחר איש צוות</option><option value="1">רונית כהן - רופא</option><option value="2">דוד לוי - רופא</option><option value="3">מיכל ברק - אח/ות</option><option value="4">יוסי אברהם - רזידנט</option><option value="5">שרה כהן - אח/ות</option></select>
+                </div>
+                <div class="form-group">
+                    <label>זמן יעד</label>
+                    <input type="datetime-local" id="task-due-time">
+                </div>
+                <div class="form-group">
+                    <label>דורש אישור</label>
+                    <select id="task-requires-approval">
+                        <option value="false">לא</option>
+                        <option value="true">כן</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>הערות</label>
+                    <textarea id="task-notes"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">שמור משימה</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Patient Modal -->
+    <div id="patient-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>קבלה חדשה</h2>
+                <button class="close-btn" onclick="closePatientModal()">×</button>
+            </div>
+            <form id="patient-form" onsubmit="savePatient(event)">
+                <div class="form-group">
+                    <label>שם פרטי</label>
+                    <input type="text" id="patient-first-name" required="">
+                </div>
+                <div class="form-group">
+                    <label>שם משפחה</label>
+                    <input type="text" id="patient-last-name" required="">
+                </div>
+                <div class="form-group">
+                    <label>תעודת זהות</label>
+                    <input type="text" id="patient-id-number" required="">
+                </div>
+                <div class="form-group">
+                    <label>תאריך לידה</label>
+                    <input type="date" id="patient-birth-date" required="">
+                </div>
+                <div class="form-group">
+                    <label>מין</label>
+                    <select id="patient-gender" required="">
+                        <option value="male">זכר</option>
+                        <option value="female">נקבה</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>מחלקה</label>
+                    <select id="patient-ward" required="">
+                        <option value="1">טיפול נמרץ כללי</option>
+                        <option value="2">טיפול נמרץ כירורגי</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>רופא מקבל</label>
+                    <select id="patient-admitting-doctor" required=""><option value="">בחר רופא</option><option value="1">ד"ר רונית כהן</option><option value="2">ד"ר דוד לוי</option></select>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">קבל מטופל</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Shift Modal -->
+    <div id="shift-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>משמרת חדשה</h2>
+                <button class="close-btn" onclick="closeShiftModal()">×</button>
+            </div>
+            <form id="shift-form" onsubmit="saveShift(event)">
+                <div class="form-group">
+                    <label>סוג משמרת</label>
+                    <select id="shift-type" required="">
+                        <option value="morning">בוקר</option>
+                        <option value="evening">ערב</option>
+                        <option value="night">לילה</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>מחלקה</label>
+                    <select id="shift-ward" required="">
+                        <option value="1">טיפול נמרץ כללי</option>
+                        <option value="2">טיפול נמרץ כירורגי</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>תחילת משמרת</label>
+                    <input type="datetime-local" id="shift-start" required="">
+                </div>
+                <div class="form-group">
+                    <label>סיום משמרת</label>
+                    <input type="datetime-local" id="shift-end" required="">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">צור משמרת</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Staff Modal -->
+    <div id="staff-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>איש צוות חדש</h2>
+                <button class="close-btn" onclick="closeStaffModal()">×</button>
+            </div>
+            <form id="staff-form" onsubmit="saveStaff(event)">
+                <div class="form-group">
+                    <label>שם פרטי</label>
+                    <input type="text" id="staff-first-name" required="">
+                </div>
+                <div class="form-group">
+                    <label>שם משפחה</label>
+                    <input type="text" id="staff-last-name" required="">
+                </div>
+                <div class="form-group">
+                    <label>תפקיד</label>
+                    <select id="staff-role" required="">
+                        <option value="doctor">רופא</option>
+                        <option value="nurse">אח/ות</option>
+                        <option value="resident">רזידנט</option>
+                        <option value="intern">מתמחה</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>התמחות</label>
+                    <input type="text" id="staff-specialty">
+                </div>
+                <div class="form-group">
+                    <label>רמת הרשאה</label>
+                    <select id="staff-permission" required="">
+                        <option value="basic">בסיסי</option>
+                        <option value="advanced">מתקדם</option>
+                        <option value="manager">מנהל</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">הוסף איש צוות</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Task Details Modal -->
+    <div id="task-details-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>פרטי משימה</h2>
+                <button class="close-btn" onclick="closeTaskDetailsModal()">×</button>
+            </div>
+            <div id="task-details-content"></div>
+        </div>
+    </div>
+
+    <script>
+        // Global data storage
+        let data = {
+            patients: [],
+            tasks: [],
+            staff: [],
+            shifts: [],
+            wards: [
+                { id: 1, name: 'טיפול נמרץ כללי', code: 'ICU-GEN', beds: 12 },
+                { id: 2, name: 'טיפול נמרץ כירורגי', code: 'ICU-SURG', beds: 10 }
+            ]
+        };
+
+        // Initialize with sample data
+        function initializeData() {
+            // Sample staff
+            data.staff = [
+                { id: 1, firstName: 'רונית', lastName: 'כהן', role: 'doctor', specialty: 'טיפול נמרץ', permissionLevel: 'manager' },
+                { id: 2, firstName: 'דוד', lastName: 'לוי', role: 'doctor', specialty: 'טיפול נמרץ', permissionLevel: 'advanced' },
+                { id: 3, firstName: 'מיכל', lastName: 'ברק', role: 'nurse', specialty: 'טיפול נמרץ', permissionLevel: 'advanced' },
+                { id: 4, firstName: 'יוסי', lastName: 'אברהם', role: 'resident', specialty: 'רפואה פנימית', permissionLevel: 'basic' },
+                { id: 5, firstName: 'שרה', lastName: 'כהן', role: 'nurse', specialty: 'טיפול נמרץ', permissionLevel: 'basic' }
+            ];
+
+            // Sample patients
+            data.patients = [
+                { 
+                    id: 1, 
+                    admissionId: 1,
+                    admissionNumber: 'ADM-2024-001',
+                    idNumber: '123456789', 
+                    firstName: 'משה', 
+                    lastName: 'כהן', 
+                    birthDate: '1965-03-15', 
+                    gender: 'male',
+                    wardId: 1,
+                    admittingDoctor: 1,
+                    admissionDate: '2024-03-01T08:00',
+                    status: 'active'
+                },
+                { 
+                    id: 2, 
+                    admissionId: 2,
+                    admissionNumber: 'ADM-2024-002',
+                    idNumber: '987654321', 
+                    firstName: 'רחל', 
+                    lastName: 'לוי', 
+                    birthDate: '1978-07-22', 
+                    gender: 'female',
+                    wardId: 1,
+                    admittingDoctor: 2,
+                    admissionDate: '2024-03-01T14:30',
+                    status: 'active'
+                },
+                { 
+                    id: 3, 
+                    admissionId: 3,
+                    admissionNumber: 'ADM-2024-003',
+                    idNumber: '456789123', 
+                    firstName: 'יוסף', 
+                    lastName: 'אברהם', 
+                    birthDate: '1955-12-10', 
+                    gender: 'male',
+                    wardId: 2,
+                    admittingDoctor: 1,
+                    admissionDate: '2024-02-28T19:45',
+                    status: 'active'
+                }
+            ];
+
+            // Sample tasks
+            data.tasks = [
+                {
+                    id: 1,
+                    admissionId: 1,
+                    shiftId: 1,
+                    assignedTo: 3,
+                    createdBy: 1,
+                    taskType: 'medication',
+                    priority: 'high',
+                    status: 'pending',
+                    requiresApproval: true,
+                    dueTime: '2024-03-02T10:00',
+                    notes: 'מתן אנטיביוטיקה IV',
+                    createdAt: '2024-03-02T08:00'
+                },
+                {
+                    id: 2,
+                    admissionId: 1,
+                    shiftId: 1,
+                    assignedTo: 3,
+                    createdBy: 1,
+                    taskType: 'vital-signs',
+                    priority: 'medium',
+                    status: 'in-progress',
+                    requiresApproval: false,
+                    dueTime: '2024-03-02T09:00',
+                    notes: 'מדידת מדדים',
+                    createdAt: '2024-03-02T08:15'
+                },
+                {
+                    id: 3,
+                    admissionId: 2,
+                    shiftId: 1,
+                    assignedTo: 5,
+                    createdBy: 2,
+                    taskType: 'examination',
+                    priority: 'high',
+                    status: 'pending',
+                    requiresApproval: true,
+                    dueTime: '2024-03-02T11:00',
+                    notes: 'בדיקת דם דחופה',
+                    createdAt: '2024-03-02T08:30'
+                },
+                {
+                    id: 4,
+                    admissionId: 3,
+                    shiftId: 1,
+                    assignedTo: 4,
+                    createdBy: 1,
+                    taskType: 'procedure',
+                    priority: 'medium',
+                    status: 'pending',
+                    requiresApproval: false,
+                    dueTime: '2024-03-02T13:00',
+                    notes: 'החלפת תחבושת',
+                    createdAt: '2024-03-02T08:45'
+                }
+            ];
+
+            // Sample shifts
+            data.shifts = [
+                {
+                    id: 1,
+                    wardId: 1,
+                    shiftType: 'morning',
+                    startTime: '2024-03-02T07:00',
+                    endTime: '2024-03-02T15:00',
+                    status: 'active',
+                    staff: [
+                        { staffId: 1, zoneId: 1, isManager: true },
+                        { staffId: 3, zoneId: 1, isManager: false },
+                        { staffId: 5, zoneId: 2, isManager: false }
+                    ]
+                }
+            ];
+
+            renderAll();
+        }
+
+        // Render functions
+        function renderTasks() {
+            const taskList = document.getElementById('task-list');
+            const statusFilter = document.getElementById('task-status-filter').value;
+            const priorityFilter = document.getElementById('task-priority-filter').value;
+            const typeFilter = document.getElementById('task-type-filter').value;
+
+            let filteredTasks = data.tasks.filter(task => {
+                if (statusFilter && task.status !== statusFilter) return false;
+                if (priorityFilter && task.priority !== priorityFilter) return false;
+                if (typeFilter && task.taskType !== typeFilter) return false;
+                return true;
+            });
+
+            if (filteredTasks.length === 0) {
+                taskList.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📋</div><h3>אין משימות להצגה</h3></div>';
+                return;
+            }
+
+            taskList.innerHTML = filteredTasks.map(task => {
+                const patient = data.patients.find(p => p.admissionId === task.admissionId);
+                const assignedStaff = data.staff.find(s => s.id === task.assignedTo);
+                const createdByStaff = data.staff.find(s => s.id === task.createdBy);
+
+                return `
+                    <div class="task-card" onclick="viewTaskDetails(${task.id})">
+                        <div class="task-card-header">
+                            <div class="task-title">${getTaskTypeLabel(task.taskType)}</div>
+                            <span class="task-priority priority-${task.priority}">${getPriorityLabel(task.priority)}</span>
+                        </div>
+                        <div class="task-details">
+                            <div class="task-detail-item">
+                                <strong>מטופל:</strong> ${patient ? patient.firstName + ' ' + patient.lastName : 'לא ידוע'}
+                            </div>
+                            <div class="task-detail-item">
+                                <strong>הוקצה ל:</strong> ${assignedStaff ? assignedStaff.firstName + ' ' + assignedStaff.lastName : 'לא משובץ'}
+                            </div>
+                            <div class="task-detail-item">
+                                <strong>זמן יעד:</strong> ${formatDateTime(task.dueTime)}
+                            </div>
+                            <div class="task-detail-item">
+                                <strong>סטטוס:</strong> <span class="task-status status-${task.status}">${getStatusLabel(task.status)}</span>
+                            </div>
+                        </div>
+                        ${task.requiresApproval ? '<div class="approval-badge">🔐 דורש אישור</div>' : ''}
+                        <div class="task-actions">
+                            <button class="btn btn-success" onclick="event.stopPropagation(); completeTask(${task.id})">✓ השלם</button>
+                            <button class="btn btn-warning" onclick="event.stopPropagation(); startTask(${task.id})">▶ התחל</button>
+                            <button class="btn btn-danger" onclick="event.stopPropagation(); cancelTask(${task.id})">✗ בטל</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderPatients() {
+            const patientList = document.getElementById('patient-list');
+            
+            if (data.patients.length === 0) {
+                patientList.innerHTML = '<div class="empty-state"><div class="empty-state-icon">👤</div><h3>אין מטופלים רשומים</h3></div>';
+                return;
+            }
+
+            patientList.innerHTML = data.patients.map(patient => {
+                const ward = data.wards.find(w => w.id === patient.wardId);
+                const doctor = data.staff.find(s => s.id === patient.admittingDoctor);
+                const age = calculateAge(patient.birthDate);
+                const tasks = data.tasks.filter(t => t.admissionId === patient.admissionId);
+                const activeTasks = tasks.filter(t => t.status !== 'completed' && t.status !== 'cancelled');
+
+                return `
+                    <div class="patient-card">
+                        <div class="patient-header">
+                            <div class="patient-name">${patient.firstName} ${patient.lastName}</div>
+                            <span class="admission-status status-${patient.status}">${patient.status === 'active' ? 'מאושפז' : 'שוחרר'}</span>
+                        </div>
+                        <div class="patient-info">
+                            <div class="info-item"><strong>ת.ז:</strong> ${patient.idNumber}</div>
+                            <div class="info-item"><strong>גיל:</strong> ${age}</div>
+                            <div class="info-item"><strong>מין:</strong> ${patient.gender === 'male' ? 'זכר' : 'נקבה'}</div>
+                            <div class="info-item"><strong>מחלקה:</strong> ${ward ? ward.name : 'לא ידוע'}</div>
+                            <div class="info-item"><strong>רופא:</strong> ${doctor ? 'ד"ר ' + doctor.firstName + ' ' + doctor.lastName : 'לא ידוע'}</div>
+                            <div class="info-item"><strong>תאריך קבלה:</strong> ${formatDateTime(patient.admissionDate)}</div>
+                            <div class="info-item"><strong>משימות פעילות:</strong> ${activeTasks.length}</div>
+                        </div>
+                        <div style="margin-top: 15px; display: flex; gap: 10px; flex-wrap: wrap;">
+                            <button class="btn btn-primary" onclick="addVitalSigns(${patient.admissionId})">📊 הוסף מדדים</button>
+                            <button class="btn btn-secondary" onclick="viewPatientHistory(${patient.id})">📋 היסטוריה</button>
+                            ${patient.status === 'active' ? `<button class="btn btn-warning" onclick="dischargePatient(${patient.id})">🚪 שחרר</button>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderShifts() {
+            const shiftTimeline = document.getElementById('shift-timeline');
+            
+            if (data.shifts.length === 0) {
+                shiftTimeline.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🕐</div><h3>אין משמרות מתוכננות</h3></div>';
+                return;
+            }
+
+            shiftTimeline.innerHTML = data.shifts.map(shift => {
+                const ward = data.wards.find(w => w.id === shift.wardId);
+                const shiftStaff = shift.staff.map(ss => {
+                    const staff = data.staff.find(s => s.id === ss.staffId);
+                    return { ...staff, isManager: ss.isManager };
+                });
+
+                return `
+                    <div class="shift-card">
+                        <div class="shift-header">
+                            <div class="shift-type">${getShiftTypeLabel(shift.shiftType)} - ${ward ? ward.name : ''}</div>
+                            <span class="shift-status status-${shift.status}">${shift.status === 'active' ? 'פעילה' : 'מתוכננת'}</span>
+                        </div>
+                        <div class="task-details">
+                            <div class="task-detail-item">
+                                <strong>שעות:</strong> ${formatTime(shift.startTime)} - ${formatTime(shift.endTime)}
+                            </div>
+                            <div class="task-detail-item">
+                                <strong>צוות:</strong> ${shiftStaff.length} איש
+                            </div>
+                        </div>
+                        <div class="staff-list">
+                            ${shiftStaff.map(staff => `
+                                <div class="staff-badge ${staff.isManager ? 'manager' : ''}">
+                                    ${staff.isManager ? '👑 ' : ''}${staff.firstName} ${staff.lastName} - ${getRoleLabel(staff.role)}
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div style="margin-top: 15px;">
+                            <button class="btn btn-primary" onclick="addStaffToShift(${shift.id})">➕ הוסף צוות</button>
+                            <button class="btn btn-secondary" onclick="viewShiftTasks(${shift.id})">📋 משימות</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderStaff() {
+            const staffList = document.getElementById('staff-list');
+            
+            if (data.staff.length === 0) {
+                staffList.innerHTML = '<div class="empty-state"><div class="empty-state-icon">👨‍⚕️</div><h3>אין צוות רשום</h3></div>';
+                return;
+            }
+
+            staffList.innerHTML = data.staff.map(staff => {
+                const assignedTasks = data.tasks.filter(t => t.assignedTo === staff.id && t.status !== 'completed' && t.status !== 'cancelled');
+
+                return `
+                    <div class="task-card">
+                        <div class="task-card-header">
+                            <div class="task-title">${staff.firstName} ${staff.lastName}</div>
+                            <span class="task-priority priority-medium">${getRoleLabel(staff.role)}</span>
+                        </div>
+                        <div class="task-details">
+                            <div class="task-detail-item">
+                                <strong>התמחות:</strong> ${staff.specialty || 'לא צוין'}
+                            </div>
+                            <div class="task-detail-item">
+                                <strong>רמת הרשאה:</strong> ${getPermissionLabel(staff.permissionLevel)}
+                            </div>
+                            <div class="task-detail-item">
+                                <strong>משימות פעילות:</strong> ${assignedTasks.length}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderDashboard() {
+            const statsGrid = document.getElementById('stats-grid');
+            const urgentTasksDiv = document.getElementById('urgent-tasks');
+
+            // Calculate statistics
+            const totalPatients = data.patients.filter(p => p.status === 'active').length;
+            const totalTasks = data.tasks.length;
+            const pendingTasks = data.tasks.filter(t => t.status === 'pending').length;
+            const completedToday = data.tasks.filter(t => t.status === 'completed').length;
+            const highPriorityTasks = data.tasks.filter(t => t.priority === 'high' && t.status !== 'completed').length;
+
+            statsGrid.innerHTML = `
+                <div class="stat-card">
+                    <h3>מטופלים מאושפזים</h3>
+                    <div class="stat-value">${totalPatients}</div>
+                </div>
+                <div class="stat-card">
+                    <h3>משימות ממתינות</h3>
+                    <div class="stat-value">${pendingTasks}</div>
+                </div>
+                <div class="stat-card">
+                    <h3>משימות דחופות</h3>
+                    <div class="stat-value">${highPriorityTasks}</div>
+                </div>
+                <div class="stat-card">
+                    <h3>הושלמו היום</h3>
+                    <div class="stat-value">${completedToday}</div>
+                </div>
+            `;
+
+            // Render urgent tasks
+            const urgentTasks = data.tasks.filter(t => 
+                t.priority === 'high' && 
+                (t.status === 'pending' || t.status === 'in-progress')
+            );
+
+            if (urgentTasks.length === 0) {
+                urgentTasksDiv.innerHTML = '<div class="empty-state"><div class="empty-state-icon">✓</div><h3>אין משימות דחופות</h3></div>';
+            } else {
+                urgentTasksDiv.innerHTML = urgentTasks.map(task => {
+                    const patient = data.patients.find(p => p.admissionId === task.admissionId);
+                    const assignedStaff = data.staff.find(s => s.id === task.assignedTo);
+
+                    return `
+                        <div class="task-card" onclick="viewTaskDetails(${task.id})">
+                            <div class="task-card-header">
+                                <div class="task-title">${getTaskTypeLabel(task.taskType)}</div>
+                                <span class="task-priority priority-high">דחוף</span>
+                            </div>
+                            <div class="task-details">
+                                <div class="task-detail-item">
+                                    <strong>מטופל:</strong> ${patient ? patient.firstName + ' ' + patient.lastName : 'לא ידוע'}
+                                </div>
+                                <div class="task-detail-item">
+                                    <strong>הוקצה ל:</strong> ${assignedStaff ? assignedStaff.firstName + ' ' + assignedStaff.lastName : 'לא משובץ'}
+                                </div>
+                                <div class="task-detail-item">
+                                    <strong>זמן יעד:</strong> ${formatDateTime(task.dueTime)}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function renderAll() {
+            renderTasks();
+            renderPatients();
+            renderShifts();
+            renderStaff();
+            renderDashboard();
+            populateSelects();
+        }
+
+        // Modal functions
+        function openTaskModal() {
+            document.getElementById('task-modal').classList.add('active');
+        }
+
+        function closeTaskModal() {
+            document.getElementById('task-modal').classList.remove('active');
+            document.getElementById('task-form').reset();
+        }
+
+        function openPatientModal() {
+            document.getElementById('patient-modal').classList.add('active');
+        }
+
+        function closePatientModal() {
+            document.getElementById('patient-modal').classList.remove('active');
+            document.getElementById('patient-form').reset();
+        }
+
+        function openShiftModal() {
+            document.getElementById('shift-modal').classList.add('active');
+        }
+
+        function closeShiftModal() {
+            document.getElementById('shift-modal').classList.remove('active');
+            document.getElementById('shift-form').reset();
+        }
+
+        function openStaffModal() {
+            document.getElementById('staff-modal').classList.add('active');
+        }
+
+        function closeStaffModal() {
+            document.getElementById('staff-modal').classList.remove('active');
+            document.getElementById('staff-form').reset();
+        }
+
+        function closeTaskDetailsModal() {
+            document.getElementById('task-details-modal').classList.remove('active');
+        }
+
+        // Save functions
+        function saveTask(event) {
+            event.preventDefault();
+            
+            const newTask = {
+                id: data.tasks.length + 1,
+                admissionId: parseInt(document.getElementById('task-patient').value),
+                shiftId: 1,
+                assignedTo: parseInt(document.getElementById('task-assigned').value) || null,
+                createdBy: 1,
+                taskType: document.getElementById('task-type').value,
+                priority: document.getElementById('task-priority').value,
+                status: 'pending',
+                requiresApproval: document.getElementById('task-requires-approval').value === 'true',
+                dueTime: document.getElementById('task-due-time').value,
+                notes: document.getElementById('task-notes').value,
+                createdAt: new Date().toISOString()
+            };
+
+            data.tasks.push(newTask);
+            closeTaskModal();
+            renderAll();
+            alert('המשימה נוספה בהצלחה!');
+        }
+
+        function savePatient(event) {
+            event.preventDefault();
+            
+            const newPatient = {
+                id: data.patients.length + 1,
+                admissionId: data.patients.length + 1,
+                admissionNumber: `ADM-2024-${String(data.patients.length + 1).padStart(3, '0')}`,
+                idNumber: document.getElementById('patient-id-number').value,
+                firstName: document.getElementById('patient-first-name').value,
+                lastName: document.getElementById('patient-last-name').value,
+                birthDate: document.getElementById('patient-birth-date').value,
+                gender: document.getElementById('patient-gender').value,
+                wardId: parseInt(document.getElementById('patient-ward').value),
+                admittingDoctor: parseInt(document.getElementById('patient-admitting-doctor').value),
+                admissionDate: new Date().toISOString(),
+                status: 'active'
+            };
+
+            data.patients.push(newPatient);
+            closePatientModal();
+            renderAll();
+            alert('המטופל התקבל בהצלחה!');
+        }
+
+        function saveShift(event) {
+            event.preventDefault();
+            
+            const newShift = {
+                id: data.shifts.length + 1,
+                wardId: parseInt(document.getElementById('shift-ward').value),
+                shiftType: document.getElementById('shift-type').value,
+                startTime: document.getElementById('shift-start').value,
+                endTime: document.getElementById('shift-end').value,
+                status: 'planned',
+                staff: []
+            };
+
+            data.shifts.push(newShift);
+            closeShiftModal();
+            renderAll();
+            alert('המשמרת נוצרה בהצלחה!');
+        }
+
+        function saveStaff(event) {
+            event.preventDefault();
+            
+            const newStaff = {
+                id: data.staff.length + 1,
+                firstName: document.getElementById('staff-first-name').value,
+                lastName: document.getElementById('staff-last-name').value,
+                role: document.getElementById('staff-role').value,
+                specialty: document.getElementById('staff-specialty').value,
+                permissionLevel: document.getElementById('staff-permission').value
+            };
+
+            data.staff.push(newStaff);
+            closeStaffModal();
+            renderAll();
+            alert('איש הצוות נוסף בהצלחה!');
+        }
+
+        // Task actions
+        function completeTask(taskId) {
+            const task = data.tasks.find(t => t.id === taskId);
+            if (task) {
+                task.status = 'completed';
+                task.completedAt = new Date().toISOString();
+                renderAll();
+                alert('המשימה הושלמה בהצלחה!');
+            }
+        }
+
+        function startTask(taskId) {
+            const task = data.tasks.find(t => t.id === taskId);
+            if (task) {
+                task.status = 'in-progress';
+                renderAll();
+                alert('המשימה החלה!');
+            }
+        }
+
+        function cancelTask(taskId) {
+            if (confirm('האם אתה בטוח שברצונך לבטל משימה זו?')) {
+                const task = data.tasks.find(t => t.id === taskId);
+                if (task) {
+                    task.status = 'cancelled';
+                    renderAll();
+                    alert('המשימה בוטלה.');
+                }
+            }
+        }
+
+        function viewTaskDetails(taskId) {
+            const task = data.tasks.find(t => t.id === taskId);
+            if (!task) return;
+
+            const patient = data.patients.find(p => p.admissionId === task.admissionId);
+            const assignedStaff = data.staff.find(s => s.id === task.assignedTo);
+            const createdByStaff = data.staff.find(s => s.id === task.createdBy);
+
+            const content = `
+                <div style="line-height: 1.8;">
+                    <h3 style="margin-bottom: 15px; color: #667eea;">${getTaskTypeLabel(task.taskType)}</h3>
+                    <p><strong>מטופל:</strong> ${patient ? patient.firstName + ' ' + patient.lastName : 'לא ידוע'}</p>
+                    <p><strong>עדיפות:</strong> <span class="task-priority priority-${task.priority}">${getPriorityLabel(task.priority)}</span></p>
+                    <p><strong>סטטוס:</strong> <span class="task-status status-${task.status}">${getStatusLabel(task.status)}</span></p>
+                    <p><strong>הוקצה ל:</strong> ${assignedStaff ? assignedStaff.firstName + ' ' + assignedStaff.lastName : 'לא משובץ'}</p>
+                    <p><strong>נוצר על ידי:</strong> ${createdByStaff ? createdByStaff.firstName + ' ' + createdByStaff.lastName : 'לא ידוע'}</p>
+                    <p><strong>זמן יעד:</strong> ${formatDateTime(task.dueTime)}</p>
+                    <p><strong>נוצר בתאריך:</strong> ${formatDateTime(task.createdAt)}</p>
+                    <p><strong>דורש אישור:</strong> ${task.requiresApproval ? 'כן' : 'לא'}</p>
+                    ${task.notes ? `<p><strong>הערות:</strong> ${task.notes}</p>` : ''}
+                    ${task.completedAt ? `<p><strong>הושלם בתאריך:</strong> ${formatDateTime(task.completedAt)}</p>` : ''}
+                </div>
+                <div style="margin-top: 25px; display: flex; gap: 10px;">
+                    ${task.status !== 'completed' ? `<button class="btn btn-success" onclick="completeTask(${task.id}); closeTaskDetailsModal();">✓ השלם משימה</button>` : ''}
+                    ${task.status === 'pending' ? `<button class="btn btn-warning" onclick="startTask(${task.id}); closeTaskDetailsModal();">▶ התחל משימה</button>` : ''}
+                    ${task.status !== 'cancelled' ? `<button class="btn btn-danger" onclick="cancelTask(${task.id}); closeTaskDetailsModal();">✗ בטל משימה</button>` : ''}
+                </div>
+            `;
+
+            document.getElementById('task-details-content').innerHTML = content;
+            document.getElementById('task-details-modal').classList.add('active');
+        }
+
+        // Navigation
+        function switchView(viewName) {
+            const views = document.querySelectorAll('.view');
+            views.forEach(view => view.classList.remove('active'));
+            document.getElementById(viewName + '-view').classList.add('active');
+
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => item.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        // Filter functions
+        function filterTasks() {
+            renderTasks();
+        }
+
+        function searchPatients() {
+            const searchTerm = document.getElementById('patient-search').value.toLowerCase();
+            // Implementation for search would filter the patients array
+            renderPatients();
+        }
+
+        // Helper functions
+        function populateSelects() {
+            // Populate patient select in task form
+            const taskPatientSelect = document.getElementById('task-patient');
+            taskPatientSelect.innerHTML = '<option value="">בחר מטופל</option>' + 
+                data.patients.filter(p => p.status === 'active').map(p => 
+                    `<option value="${p.admissionId}">${p.firstName} ${p.lastName}</option>`
+                ).join('');
+
+            // Populate staff select in task form
+            const taskAssignedSelect = document.getElementById('task-assigned');
+            taskAssignedSelect.innerHTML = '<option value="">בחר איש צוות</option>' + 
+                data.staff.map(s => 
+                    `<option value="${s.id}">${s.firstName} ${s.lastName} - ${getRoleLabel(s.role)}</option>`
+                ).join('');
+
+            // Populate admitting doctor select
+            const admittingDoctorSelect = document.getElementById('patient-admitting-doctor');
+            admittingDoctorSelect.innerHTML = '<option value="">בחר רופא</option>' + 
+                data.staff.filter(s => s.role === 'doctor').map(s => 
+                    `<option value="${s.id}">ד"ר ${s.firstName} ${s.lastName}</option>`
+                ).join('');
+        }
+
+        function getTaskTypeLabel(type) {
+            const labels = {
+                'medication': '💊 תרופה',
+                'vital-signs': '📊 מדדים',
+                'examination': '🔬 בדיקה',
+                'procedure': '🏥 טיפול',
+                'consultation': '👨‍⚕️ ייעוץ'
+            };
+            return labels[type] || type;
+        }
+
+        function getPriorityLabel(priority) {
+            const labels = {
+                'high': 'גבוהה',
+                'medium': 'בינונית',
+                'low': 'נמוכה'
+            };
+            return labels[priority] || priority;
+        }
+
+        function getStatusLabel(status) {
+            const labels = {
+                'pending': 'ממתין',
+                'in-progress': 'בטיפול',
+                'completed': 'הושלם',
+                'cancelled': 'בוטל'
+            };
+            return labels[status] || status;
+        }
+
+        function getRoleLabel(role) {
+            const labels = {
+                'doctor': 'רופא',
+                'nurse': 'אח/ות',
+                'resident': 'רזידנט',
+                'intern': 'מתמחה'
+            };
+            return labels[role] || role;
+        }
+
+        function getPermissionLabel(level) {
+            const labels = {
+                'basic': 'בסיסי',
+                'advanced': 'מתקדם',
+                'manager': 'מנהל'
+            };
+            return labels[level] || level;
+        }
+
+        function getShiftTypeLabel(type) {
+            const labels = {
+                'morning': 'משמרת בוקר',
+                'evening': 'משמרת ערב',
+                'night': 'משמרת לילה'
+            };
+            return labels[type] || type;
+        }
+
+        function formatDateTime(dateTime) {
+            if (!dateTime) return 'לא צוין';
+            const date = new Date(dateTime);
+            return date.toLocaleString('he-IL', { 
+                year: 'numeric', 
+                month: '2-digit', 
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function formatTime(dateTime) {
+            if (!dateTime) return 'לא צוין';
+            const date = new Date(dateTime);
+            return date.toLocaleString('he-IL', { 
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function calculateAge(birthDate) {
+            const today = new Date();
+            const birth = new Date(birthDate);
+            let age = today.getFullYear() - birth.getFullYear();
+            const monthDiff = today.getMonth() - birth.getMonth();
+            if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
+                age--;
+            }
+            return age;
+        }
+
+        function addVitalSigns(admissionId) {
+            alert('תכונה זו תפותח בקרוב - הוספת מדדים למטופל');
+        }
+
+        function viewPatientHistory(patientId) {
+            alert('תכונה זו תפותח בקרוב - צפייה בהיסטוריה');
+        }
+
+        function dischargePatient(patientId) {
+            if (confirm('האם אתה בטוח שברצונך לשחרר מטופל זה?')) {
+                const patient = data.patients.find(p => p.id === patientId);
+                if (patient) {
+                    patient.status = 'discharged';
+                    patient.dischargeDate = new Date().toISOString();
+                    renderAll();
+                    alert('המטופל שוחרר בהצלחה.');
+                }
+            }
+        }
+
+        function addStaffToShift(shiftId) {
+            alert('תכונה זו תפותח בקרוב - הוספת צוות למשמרת');
+        }
+
+        function viewShiftTasks(shiftId) {
+            const tasks = data.tasks.filter(t => t.shiftId === shiftId);
+            alert(`המשמרת כוללת ${tasks.length} משימות`);
+        }
+
+        // Initialize on page load
+        window.onload = function() {
+            initializeData();
+        };
+    </script>
+
+</body></html>
